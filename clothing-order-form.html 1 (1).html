@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #000; background: #fff; padding: 20px; }
+  h1 { font-size: 28px; font-weight: 900; color: #003366; letter-spacing: -0.5px; }
+  h2 { font-size: 13px; font-weight: bold; margin: 6px 0 8px; }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .header-right { border: 1px solid #000; padding: 4px 8px; min-width: 220px; }
+  .field-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .field-row label { font-weight: bold; min-width: 40px; }
+  input[type=text] { border: none; border-bottom: 1px solid #000; outline: none; font-size: 11px; font-family: Arial; padding: 1px 2px; }
+  input[type=number] { width: 46px; text-align: center; border: 1px solid #aaa; font-size: 11px; font-family: Arial; padding: 1px 2px; }
+  .name-input { width: 160px; }
+  .dept-input { width: 160px; }
+  .sig-box { border: 1px solid #000; padding: 4px 8px; margin-top: 4px; font-style: italic; font-size: 10px; }
+  .intro { font-size: 10px; line-height: 1.4; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  td, th { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; font-size: 10px; }
+  th { background: #d9d9d9; font-weight: bold; }
+  .section-header { background: #d9d9d9; font-weight: bold; font-size: 10px; }
+  .price-label { font-weight: bold; }
+  .ops-only { font-size: 9px; color: #555; }
+  .line-total { font-weight: bold; text-align: right; min-width: 52px; color: #003366; }
+  .logo-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .logo-item { font-size: 9px; font-weight: bold; border: 1px solid #999; padding: 2px 6px; border-radius: 2px; background: #f5f5f5; }
+  .sig-line { border-top: 2px solid #000; margin-top: 12px; padding-top: 6px; font-size: 10px; display: flex; gap: 20px; align-items: center; }
+  select { font-size: 10px; font-family: Arial; border: 1px solid #999; padding: 1px 2px; }
+  .btn { border: none; padding: 8px 20px; font-size: 12px; cursor: pointer; border-radius: 3px; color: #fff; }
+  .btn-blue { background: #003366; }
+  .btn-green { background: #1a7a3c; }
+  .btn-gray { background: #555; }
+  .btn:hover { opacity: 0.85; }
+  .math-cell { white-space: nowrap; text-align: center; color: #555; }
+
+  /* Page 2 */
+  .page-break { border-top: 3px dashed #003366; margin: 30px 0 20px; padding-top: 16px; }
+  .page2-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .page2-title { font-size: 16px; font-weight: bold; color: #003366; }
+  .catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .catalog-card { border: 1px solid #ccc; border-radius: 4px; overflow: hidden; background: #fafafa; }
+  .catalog-card-title { background: #003366; color: #fff; font-weight: bold; font-size: 10px; padding: 5px 8px; }
+  .catalog-card-price { font-size: 9px; color: #fff; opacity: 0.85; }
+  .img-box { width: 100%; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f0f0f0; cursor: pointer; position: relative; overflow: hidden; border-bottom: 1px solid #ddd; }
+  .img-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .img-box .placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #888; font-size: 10px; text-align: center; padding: 8px; }
+  .img-box .placeholder svg { opacity: 0.4; }
+  .img-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .catalog-card-meta { padding: 6px 8px; font-size: 9px; color: #444; line-height: 1.5; }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { padding: 10px; }
+    .page-break { border-top: 2px solid #003366; page-break-before: always; }
+    .img-box input[type=file] { display: none; }
+    .img-box .placeholder { display: none; }
+    .img-box img { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+  <button class="btn btn-blue" onclick="window.print()">🖨 Print / Save as PDF</button>
+  <button class="btn btn-green" onclick="sendEmail()">✉ Submit Order to Megan Leary</button>
+  <button class="btn btn-gray no-print" onclick="document.getElementById('page2').scrollIntoView({behavior:'smooth'})">📷 View Clothing Catalog</button>
+</div>
+<div id="status-msg" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:4px;font-size:12px;"></div>
+
+<!-- PAGE 1 -->
+<div class="header-row">
+  <div>
+    <h1>North Atlantic</h1>
+    <h2>Spring 2026 Clothing Order Form</h2>
+  </div>
+  <div class="header-right">
+    <div class="field-row"><label>Name</label><input type="text" class="name-input" id="emp-name"></div>
+    <div class="field-row"><label>Dept</label><input type="text" class="dept-input" id="emp-dept"></div>
+    <div class="sig-box">Signature above line to accept payroll deductions</div>
+  </div>
+</div>
+
+<div class="intro">
+  North Atlantic Corporation conducts employee clothing orders biannually — Spring/Summer and Fall/Winter. To ensure timely processing, all completed order forms must be submitted to Megan Leary, Employee Experience Department, at <strong>mleary@northatlanticcorp.com</strong> no later than <strong>Friday, April 10th</strong>. By signing below, employees authorize the total clothing cost to be applied as a payroll deduction via ADP, distributed equally across four consecutive pay periods. Completed orders are anticipated for distribution in early May.
+</div>
+
+<!-- HAT -->
+<table>
+  <tr><td colspan="5" class="section-header">HAT — <span class="price-label">$6 each</span></td></tr>
+  <tr><th>Color</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+  <tr><td>Navy</td><td><input type="number" min="0" data-price="6" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$6.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  <tr><td>Black</td><td><input type="number" min="0" data-price="6" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$6.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  <tr><td>Green/Black</td><td><input type="number" min="0" data-price="6" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$6.00</td><td class="line-total" data-lt>$0.00</td></tr>
+</table>
+
+<!-- SHORT SLEEVE TEE -->
+<table>
+  <tr><td colspan="7" class="section-header">Short Sleeve Tee – Tultex Unisex — <span class="price-label">$5 each</span> — Size S–3XL</td></tr>
+  <tr><th>Color</th><th>Size</th><th>Logo</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+  <tr>
+    <td>Indigo</td>
+    <td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option></select></td>
+    <td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Heather Burgundy</td>
+    <td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option></select></td>
+    <td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Slate</td>
+    <td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option></select></td>
+    <td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Black</td>
+    <td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option></select></td>
+    <td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+</table>
+
+<!-- SLEEVELESS TEE -->
+<table>
+  <tr><td colspan="6" class="section-header">Sleeveless T-Shirt Mens — <span class="price-label">$5 each</span> — Size S–4XL — NAC Logo</td></tr>
+  <tr><th>Color</th><th>Size</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+  <tr><td>Navy</td><td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td><td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  <tr><td>White</td><td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td><td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  <tr><td>Black</td><td><select><option></option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td><td><input type="number" min="0" data-price="5" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$5.00</td><td class="line-total" data-lt>$0.00</td></tr>
+</table>
+
+<!-- SHORTS -->
+<div style="display:flex; gap:8px; margin-bottom:8px;">
+  <table style="flex:1;">
+    <tr><td colspan="5" class="section-header">Men's Carhartt Shorts — <span class="price-label">$20</span><br><span class="ops-only">Ops Only · Size 28W–54W (runs small)</span></td></tr>
+    <tr><th>Color / Waist</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+    <tr><td>Navy – W:<input type="text" style="width:36px"></td><td><input type="number" min="0" data-price="20" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$20.00</td><td class="line-total" data-lt>$0.00</td></tr>
+    <tr><td>Dark Khaki – W:<input type="text" style="width:36px"></td><td><input type="number" min="0" data-price="20" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$20.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  </table>
+  <table style="flex:1;">
+    <tr><td colspan="5" class="section-header">Women's Dickies Shorts — <span class="price-label">$20</span><br><span class="ops-only">Ops Only · Size 0–16</span></td></tr>
+    <tr><th>Color / Size</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+    <tr><td>Khaki – Sz:<input type="text" style="width:30px"></td><td><input type="number" min="0" data-price="20" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$20.00</td><td class="line-total" data-lt>$0.00</td></tr>
+    <tr><td>Gray – Sz:<input type="text" style="width:30px"></td><td><input type="number" min="0" data-price="20" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$20.00</td><td class="line-total" data-lt>$0.00</td></tr>
+  </table>
+</div>
+
+<!-- NIKE POLO -->
+<table>
+  <tr><td colspan="8" class="section-header">Nike Performance Polo — <span class="price-label">$30 each</span> — Men's XS–4X · Ladies S–2X</td></tr>
+  <tr><th>Color</th><th>Size</th><th>M/L</th><th>Logo</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+  <tr>
+    <td>Navy</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="30" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$30.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Mint</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="30" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$30.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Black</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="30" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$30.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+</table>
+
+<!-- ADIDAS / CUTTER & BUCK ZIP -->
+<table>
+  <tr><td colspan="8" class="section-header">Mens Adidas 1/4 Zip / Ladies Cutter &amp; Buck Half Zip — <span class="price-label">$25 each</span> — Size XS–3X</td></tr>
+  <tr><th>Color</th><th>Size</th><th>M/L</th><th>Logo</th><th>QTY</th><th class="math-cell">×</th><th>Price</th><th>Line Total</th></tr>
+  <tr>
+    <td>Navy</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="25" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$25.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Mens Blue Fusion / Ladies Atlas</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="25" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$25.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Mens Gray / Ladies Purple</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="25" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$25.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+  <tr>
+    <td>Black</td>
+    <td><select><option></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option></select></td>
+    <td><select><option></option><option>Men's</option><option>Ladies</option></select></td>
+    <td><select><option></option><option>NAC</option><option>Fortress</option><option>Captiva</option><option>Cooper Stairworks</option><option>Horner</option><option>Cleary</option><option>Phantom</option></select></td>
+    <td><input type="number" min="0" data-price="25" oninput="calcRow(this)"></td><td class="math-cell">×</td><td>$25.00</td><td class="line-total" data-lt>$0.00</td>
+  </tr>
+</table>
+
+<div style="font-size:10px; border:1px solid #000; padding:4px 6px; margin-bottom:10px;">
+  <strong>LOGOS:</strong> Note: Service, Customer Pick Up, and Receiving can choose Product Logos or NAC logo.
+  <div class="logo-row">
+    <span class="logo-item">North Atlantic</span><span class="logo-item">HORNER</span><span class="logo-item">HORNER Commercial Sales</span><span class="logo-item">Cleary Wholesale</span><span class="logo-item">PHANTOM Screens</span><span class="logo-item">CAPTIVA</span><span class="logo-item">Cooper Stairworks</span><span class="logo-item">Fortress Coating Systems</span>
+  </div>
+</div>
+
+<table style="margin-bottom:10px;">
+  <tr style="background:#003366;">
+    <th style="color:#fff; text-align:left; padding:5px 8px;" colspan="2">Order Summary</th>
+  </tr>
+  <tr><td style="width:70%">Subtotal</td><td class="line-total" id="grand-total">$0.00</td></tr>
+  <tr><td>Deducted over 4 pay periods</td><td class="line-total" id="per-period">$0.00 / period</td></tr>
+</table>
+
+<div class="sig-line">
+  <div>Signature: <input type="text" style="width:220px"> &nbsp;&nbsp; Date: <input type="text" style="width:90px"></div>
+  <div style="margin-left:auto; font-size:10px; text-align:right;">Submit to: <strong>mleary@northatlanticcorp.com</strong> · Due: <strong>Friday, April 10th</strong></div>
+</div>
+
+<!-- PAGE 2 — CLOTHING CATALOG -->
+<div class="page-break" id="page2">
+  <div class="page2-header">
+    <div>
+      <h1 style="font-size:22px;">North Atlantic</h1>
+      <div class="page2-title">Spring 2026 Clothing Catalog — Item Reference</div>
+    </div>
+    <div style="font-size:10px; color:#555; text-align:right;">Page 2 of 2<br>For reference only — complete order on Page 1</div>
+  </div>
+
+  <div class="catalog-grid">
+
+    <!-- Card 1: Hat -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Hat <span class="catalog-card-price">— $6</span></div>
+      <div class="img-box" onclick="triggerUpload('img-hat')">
+        <img id="img-hat" alt="Hat">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-hat')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Navy, Black, Green/Black<br>
+        <strong>Logo:</strong> NAC
+      </div>
+    </div>
+
+    <!-- Card 2: Short Sleeve Tee -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Short Sleeve Tee – Tultex Unisex <span class="catalog-card-price">— $5</span></div>
+      <div class="img-box" onclick="triggerUpload('img-tee')">
+        <img id="img-tee" alt="Short Sleeve Tee">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-tee')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Indigo, Heather Burgundy, Slate, Black<br>
+        <strong>Sizes:</strong> S–3XL &nbsp; <strong>Logo:</strong> Fortress, Captiva, Cooper, NAC
+      </div>
+    </div>
+
+    <!-- Card 3: Sleeveless Tee -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Sleeveless T-Shirt – Mens <span class="catalog-card-price">— $5</span></div>
+      <div class="img-box" onclick="triggerUpload('img-sleeveless')">
+        <img id="img-sleeveless" alt="Sleeveless Tee">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-sleeveless')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Navy, White, Black<br>
+        <strong>Sizes:</strong> S–4XL &nbsp; <strong>Logo:</strong> NAC
+      </div>
+    </div>
+
+    <!-- Card 4: Men's Carhartt Shorts -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Men's Carhartt Shorts <span class="catalog-card-price">— $20</span></div>
+      <div class="img-box" onclick="triggerUpload('img-mshorts')">
+        <img id="img-mshorts" alt="Men's Carhartt Shorts">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-mshorts')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Navy, Dark Khaki<br>
+        <strong>Sizes:</strong> 28W–54W (runs small) &nbsp; <strong>Ops Only</strong>
+      </div>
+    </div>
+
+    <!-- Card 5: Women's Dickies Shorts -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Women's Dickies Shorts <span class="catalog-card-price">— $20</span></div>
+      <div class="img-box" onclick="triggerUpload('img-wshorts')">
+        <img id="img-wshorts" alt="Women's Dickies Shorts">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-wshorts')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Khaki, Gray<br>
+        <strong>Sizes:</strong> 0–16 &nbsp; <strong>Ops Only</strong>
+      </div>
+    </div>
+
+    <!-- Card 6: Nike Polo -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Nike Performance Polo <span class="catalog-card-price">— $30</span></div>
+      <div class="img-box" onclick="triggerUpload('img-polo')">
+        <img id="img-polo" alt="Nike Performance Polo">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-polo')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Colors:</strong> Navy, Mint, Black<br>
+        <strong>Mens:</strong> XS–4X &nbsp; <strong>Ladies:</strong> S–2X<br>
+        <strong>Logo:</strong> All available
+      </div>
+    </div>
+
+    <!-- Card 7: Adidas / Cutter & Buck Zip -->
+    <div class="catalog-card">
+      <div class="catalog-card-title">Adidas 1/4 Zip / Cutter &amp; Buck Half Zip <span class="catalog-card-price">— $25</span></div>
+      <div class="img-box" onclick="triggerUpload('img-zip')">
+        <img id="img-zip" alt="Adidas Zip / Cutter Buck">
+        <div class="placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Click to upload image
+        </div>
+        <input type="file" accept="image/*" onchange="loadImg(this,'img-zip')">
+      </div>
+      <div class="catalog-card-meta">
+        <strong>Mens Colors:</strong> Navy, Blue Fusion, Gray, Black<br>
+        <strong>Ladies Colors:</strong> Navy, Atlas, Purple, Black<br>
+        <strong>Sizes:</strong> XS–3X &nbsp; <strong>Logo:</strong> All available
+      </div>
+    </div>
+
+  </div>
+
+  <div style="font-size:9px; color:#888; border-top:1px solid #ccc; padding-top:8px;">
+    Images are for reference only. Actual colors may vary slightly. All orders subject to availability. Contact mleary@northatlanticcorp.com with questions.
+  </div>
+</div>
+
+<script>
+function calcRow(inp) {
+  var qty = parseInt(inp.value) || 0;
+  var price = parseFloat(inp.getAttribute('data-price')) || 0;
+  var lineTotal = qty * price;
+  var td = inp.parentElement.nextElementSibling;
+  while (td && !td.hasAttribute('data-lt')) {
+    td = td.nextElementSibling;
+  }
+  if (td) td.textContent = '$' + lineTotal.toFixed(2);
+  calcGrand();
+}
+
+function calcGrand() {
+  var all = document.querySelectorAll('[data-lt]');
+  var total = 0;
+  all.forEach(function(td) {
+    total += parseFloat(td.textContent.replace('$', '')) || 0;
+  });
+  document.getElementById('grand-total').textContent = '$' + total.toFixed(2);
+  document.getElementById('per-period').textContent = '$' + (total / 4).toFixed(2) + ' / period';
+}
+
+function triggerUpload(imgId) {
+  var box = document.getElementById(imgId).closest('.img-box');
+  box.querySelector('input[type=file]').click();
+}
+
+function loadImg(input, imgId) {
+  if (!input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = document.getElementById(imgId);
+    img.src = e.target.result;
+    img.style.display = 'block';
+    img.closest('.img-box').querySelector('.placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function sendEmail() {
+  var name = document.getElementById('emp-name').value.trim();
+  var dept = document.getElementById('emp-dept').value.trim();
+  var statusEl = document.getElementById('status-msg');
+  if (!name) {
+    statusEl.style.display = 'block';
+    statusEl.style.background = '#fdecea';
+    statusEl.style.color = '#a00';
+    statusEl.style.border = '1px solid #f5c2c2';
+    statusEl.textContent = 'Please enter your name before submitting.';
+    return;
+  }
+  var lines = ['Spring 2026 Clothing Order - ' + name + ' (' + (dept || 'N/A') + ')', ''];
+  var rows = document.querySelectorAll('table tr');
+  rows.forEach(function(row) {
+    row.querySelectorAll('input[type=number]').forEach(function(inp) {
+      var qty = parseInt(inp.value) || 0;
+      if (qty > 0) {
+        var tds = row.querySelectorAll('td');
+        var color = tds[0] ? tds[0].textContent.trim() : '';
+        var sizes = [];
+        row.querySelectorAll('select').forEach(function(sel) { if (sel.value) sizes.push(sel.value); });
+        var price = inp.getAttribute('data-price');
+        var lt = (qty * parseFloat(price)).toFixed(2);
+        lines.push('  ' + color + ' | ' + (sizes.join(', ') || 'N/A') + ' | Qty: ' + qty + ' x $' + price + ' = $' + lt);
+      }
+    });
+  });
+  var total = document.getElementById('grand-total').textContent;
+  var perPeriod = document.getElementById('per-period').textContent;
+  lines.push('');
+  lines.push('Order Total: ' + total);
+  lines.push('Payroll Deduction: ' + perPeriod);
+  lines.push('');
+  lines.push('Submitted by: ' + name + ' | Dept: ' + (dept || 'N/A'));
+  var subject = encodeURIComponent('Spring 2026 Clothing Order - ' + name);
+  var body = encodeURIComponent(lines.join('\n'));
+  window.location.href = 'mailto:mleary@northatlanticcorp.com?subject=' + subject + '&body=' + body;
+  statusEl.style.display = 'block';
+  statusEl.style.background = '#eafaf1';
+  statusEl.style.color = '#155724';
+  statusEl.style.border = '1px solid #b7dfca';
+  statusEl.textContent = 'Your email client has been opened with your order pre-filled. Please review and click Send.';
+}
+</script>
+</body>
+</html>
